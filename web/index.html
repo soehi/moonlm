@@ -5,88 +5,156 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MoonLM — 浏览器内本地推理</title>
 <style>
+  /* Design tokens: one size scale, 4/8 spacing, concentric radii, and a
+     limited type scale. Off-scale values are snapped to the nearest step. */
   :root {
-    --bg: #0f1117;
-    --panel: #171a23;
-    --panel2: #1e222d;
-    --line: #2a2f3d;
-    --fg: #e6e8ef;
-    --dim: #8b93a7;
-    --accent: #7c8cff;
-    --accent2: #45d9a8;
-    --warn: #ffb454;
-    --err: #ff6b6b;
+    --bg: #0e1016;
+    --panel: #161a23;
+    --well: #1c2029;
+    --line: #2a303d;
+    --fg: #e8eaf0;
+    --dim: #8d95a8;
+    --accent: #7d8cff;
+    --accent2: #45d6a5;
+    --warn: #f0b45c;
+    --err: #f07171;
+    --focus: #9aa6ff;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+
+    --size-1: 16px;
+    --size-2: 24px;
+    --size-3: 32px;
+    --size-4: 40px;
+
+    --radius-card: 16px;
+    --radius-control: 8px;
+    /* Nested radii stay concentric: inner = max(0, outer - inset). */
+    --radius-nested: max(0px, calc(var(--radius-card) - var(--space-4)));
+
+    --font-xs: 12px;
+    --font-sm: 14px;
+    --font-md: 16px;
+    --font-lg: 20px;
+    --font-xl: 24px;
+    --font-2xl: 32px;
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
-    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+    font: var(--font-md)/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
   }
-  .wrap { max-width: 940px; margin: 0 auto; padding: 28px 20px 64px; }
-  header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 26px; }
-  h1 { margin: 0 0 6px; font-size: 25px; letter-spacing: -0.3px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-8); }
+  header { padding-bottom: var(--space-4); margin-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 var(--space-2); font-size: var(--font-2xl); line-height: 1.2; letter-spacing: -.02em; }
   h1 .tld { color: var(--accent); }
-  .sub { color: var(--dim); font-size: 14px; }
-  .badges { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .sub { color: var(--dim); font-size: var(--font-sm); }
+  .badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
   .badge {
-    font-size: 12px; padding: 3px 9px; border-radius: 999px;
-    background: var(--panel2); border: 1px solid var(--line); color: var(--dim);
+    display: inline-flex; align-items: center; min-height: var(--size-2);
+    padding: var(--space-1) var(--space-2); border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--well);
+    color: var(--dim); font-size: var(--font-xs);
   }
   .badge.on { color: var(--accent2); border-color: #2c4a3f; }
   .panel {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 12px; padding: 18px; margin-bottom: 16px;
+    padding: var(--space-4); margin-bottom: var(--space-4);
+    border: 1px solid var(--line); border-radius: var(--radius-card);
+    background: var(--panel);
   }
   .panel h2 {
-    margin: 0 0 14px; font-size: 13px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim);
+    margin: 0 0 var(--space-4); font-size: var(--font-lg);
+    font-weight: 600; line-height: 1.3;
   }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
   button {
-    font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--panel2); color: var(--fg);
-    cursor: pointer; transition: background .15s, border-color .15s;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--size-4); padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: var(--well); color: var(--fg); font: inherit;
+    font-size: var(--font-sm); line-height: 1.2; cursor: pointer;
+    transition: background .15s, border-color .15s;
   }
-  button:hover:not(:disabled) { background: #262b38; border-color: #3a4257; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:hover:not(:disabled) { background: #242a36; border-color: #3a4257; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
   button.primary:hover:not(:disabled) { background: #8f9dff; }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  input[type=text], textarea, select {
-    font: inherit; background: var(--panel2); color: var(--fg);
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px;
+  input[type=text], input[type=number], textarea, select {
+    min-height: var(--size-4); padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: var(--well); color: var(--fg); font: inherit; font-size: var(--font-sm);
   }
-  textarea { width: 100%; resize: vertical; min-height: 60px; font-family: var(--mono); font-size: 13px; }
-  input[type=text] { flex: 1; min-width: 180px; }
-  label.fld { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--dim); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+  textarea {
+    width: 100%; min-height: 64px; resize: vertical;
+    font-family: var(--mono); font-size: var(--font-xs); line-height: 1.6;
+  }
+  input[type=text] { flex: 1; min-width: 176px; }
+  input[type=file] { max-width: 100%; color: var(--dim); font-size: var(--font-xs); }
+  input[type=file]::file-selector-button {
+    min-height: var(--size-4); margin-right: var(--space-2);
+    padding: var(--space-1) var(--space-3); border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--well);
+    color: var(--fg); font: inherit; font-size: var(--font-xs); cursor: pointer;
+  }
+  label.fld { display: flex; flex-direction: column; gap: var(--space-1); color: var(--dim); font-size: var(--font-xs); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-3); }
   #out {
-    font-family: var(--mono); font-size: 13.5px; white-space: pre-wrap; word-break: break-word;
-    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
-    padding: 13px; min-height: 108px; margin-top: 12px; line-height: 1.65;
+    min-height: 112px; margin-top: var(--space-3); padding: var(--space-3);
+    border: 1px solid var(--line); border-radius: var(--radius-nested);
+    background: var(--well); font-family: var(--mono); font-size: var(--font-sm);
+    line-height: 1.6; white-space: pre-wrap; word-break: break-word;
   }
-  #out:empty::before { content: "生成的文本会出现在这里。"; color: #5a6274; }
-  .metrics { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
-  .metric { display: flex; flex-direction: column; }
-  .metric .v { font-family: var(--mono); font-size: 17px; color: var(--accent2); }
-  .metric .k { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; }
-  .tokens { font-family: var(--mono); font-size: 12px; color: var(--dim);
-            word-break: break-all; margin-top: 10px; max-height: 74px; overflow-y: auto; }
+  #out:empty::before { content: "生成的文本会出现在这里。"; color: var(--dim); }
+  .metrics {
+    display: flex; flex-wrap: wrap; gap: var(--space-5);
+    margin-top: var(--space-3); font-size: var(--font-xs);
+  }
+  .metric { display: flex; flex-direction: column; gap: var(--space-1); }
+  .metric .v {
+    color: var(--accent2); font-family: var(--mono); font-size: var(--font-lg);
+    font-variant-numeric: tabular-nums; line-height: 1.2;
+  }
+  .metric .k { color: var(--dim); font-size: var(--font-xs); letter-spacing: .04em; text-transform: uppercase; }
+  .tokens {
+    max-height: 72px; margin-top: var(--space-2); overflow-y: auto;
+    color: var(--dim); font-family: var(--mono); font-size: var(--font-xs);
+    word-break: break-all;
+  }
   .log {
-    font-family: var(--mono); font-size: 12px; color: var(--dim);
-    max-height: 132px; overflow-y: auto; margin-top: 12px;
-    border-top: 1px solid var(--line); padding-top: 10px;
+    max-height: 136px; margin-top: var(--space-3); padding-top: var(--space-2);
+    overflow-y: auto; border-top: 1px solid var(--line);
+    color: var(--dim); font-family: var(--mono); font-size: var(--font-xs);
   }
-  .log div { padding: 1px 0; }
+  .log div { padding: var(--space-1) 0; }
   .log .err { color: var(--err); }
   .log .ok { color: var(--accent2); }
   .log .warn { color: var(--warn); }
-  .hint { font-size: 12.5px; color: var(--dim); margin-top: 10px; }
-  .hint code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
-  .net { display: flex; align-items: center; gap: 7px; font-size: 12.5px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
-  .dot.off { background: var(--warn); }
-  progress { width: 100%; height: 5px; border-radius: 3px; }
+  .hint { margin-top: var(--space-2); color: var(--dim); font-size: var(--font-xs); line-height: 1.6; }
+  .hint code { padding: 0 var(--space-1); border-radius: 4px; background: var(--well); font-size: var(--font-xs); }
+  .net { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-xs); }
+  .dot { display: inline-flex; align-items: center; justify-content: center; width: var(--size-1); height: var(--size-1); }
+  .dot::before { content: ""; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--accent2); }
+  .dot.off::before { background: var(--warn); }
+  progress { width: 100%; height: var(--space-1); border-radius: 0; accent-color: var(--accent); }
+
+  .mt-3 { margin-top: var(--space-3); }
+  .mt-4 { margin-top: var(--space-4); }
+  .mb-2 { margin-bottom: var(--space-2); }
+  .hint.inline { margin-top: 0; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: var(--font-xl); }
+    .wrap { padding-top: var(--space-5); }
+    .row > input[type=text] { flex-basis: 100%; min-width: 0; }
+  }
 </style>
 </head>
 <body>
@@ -102,13 +170,13 @@
   </header>
 
   <div class="panel">
-    <h2>1 · 加载模型</h2>
+    <h2>加载模型</h2>
     <div class="row">
       <input type="file" id="file" accept=".gguf">
-      <span class="hint" style="margin:0">本地文件，不会上传</span>
+      <span class="hint inline">本地文件，不会上传</span>
     </div>
-    <div class="row" style="margin-top:12px">
-      <input type="text" id="url" placeholder="或填一个本地服务器上的 .gguf 地址，如 /model.gguf">
+    <div class="row mt-3">
+      <input type="text" id="url" aria-label="GGUF 模型地址" placeholder="或填一个本地服务器上的 .gguf 地址，如 /model.gguf">
       <button id="loadurl">从地址加载</button>
     </div>
     <div class="hint">
@@ -123,13 +191,13 @@
   </div>
 
   <div class="panel">
-    <h2>2 · 生成</h2>
+    <h2>生成</h2>
     <label class="fld">模式
       <select id="mode"><option value="chat">单轮对话（适配已支持模型的格式）</option><option value="raw">原始续写（用于对拍）</option></select>
     </label>
-    <textarea id="prompt">What is the capital of France? Answer in one sentence.</textarea>
+    <textarea id="prompt" aria-label="提示词">What is the capital of France? Answer in one sentence.</textarea>
     <div class="hint" id="modelhint">这是单轮对话，每次生成均独立；页面不会执行模型输出的代码。回答能力取决于所加载模型。</div>
-    <div class="grid" style="margin-top:12px">
+    <div class="grid mt-3">
       <label class="fld">最大 token 数
         <input type="text" id="maxnew" value="48">
       </label>
@@ -139,7 +207,7 @@
         <input type="text" id="temp" value="0">
       </label>
     </div>
-    <div class="row" style="margin-top:14px">
+    <div class="row mt-4">
       <button class="primary" id="run" disabled>生成</button>
       <button id="stop" disabled>停止</button>
       <button id="clear">清空输出</button>
@@ -156,7 +224,7 @@
 
   <div class="panel">
     <h2>为什么这是本地推理</h2>
-    <div class="net" style="margin-bottom:8px">
+    <div class="net mb-2">
       <span class="dot" id="netdot"></span>
       <span id="nettext">检测网络状态…</span>
     </div>
