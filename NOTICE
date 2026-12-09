@@ -15,6 +15,17 @@ Copyright 2024 Alibaba Cloud
 Licensed under the Apache License, Version 2.0. See third_party/Qwen-LICENSE.
 No separate NOTICE file was listed in that model revision.
 
+Unicode Character Database (Unicode 15.1.0)
+
+src/tokenizer/gen_unicode_tables.mbt contains Unicode general-category and
+whitespace membership intervals generated from the Unicode Character Database
+15.1.0 (2023-08-28) through Python 3.13's unicodedata.
+Copyright © 1991-2023 Unicode, Inc. All rights reserved.
+Distributed under the Unicode License V3 (SPDX: Unicode-3.0).
+The full copyright and permission notice is in third_party/UNICODE-LICENSE.txt.
+Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the
+U.S. and other countries.
+
 Modifications: extracted GGUF tokenizer tables were serialized as chunked
 MoonBit string arrays with locally generated test inputs and expected ids.
 These fixtures are test data, not original MoonLM vocabulary or model weights.

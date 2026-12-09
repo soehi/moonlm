@@ -5,6 +5,11 @@ Publish order: soehi/gguf -> soehi/moonlm -> soehi/edgeflow.
 
 ## Unreleased
 
+- Add the Unicode License V3 copyright and permission notice for the Unicode
+  Character Database 15.1.0 data embedded in
+  `src/tokenizer/gen_unicode_tables.mbt`. The generator emits the notice, the
+  full text ships as `third_party/UNICODE-LICENSE.txt`, and `NOTICE` records
+  the data version and attribution.
 - Decode token streams incrementally instead of per token: a UTF-8 character
   split across byte-level BPE tokens is now held until its final byte, so
   `tokenize`, `generate` and `chat` no longer print U+FFFD for valid text.

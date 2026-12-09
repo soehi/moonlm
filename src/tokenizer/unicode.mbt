@@ -8,6 +8,10 @@
 // The tables cover the full scalar range 0..0x10FFFF, so astral-plane
 // characters (CJK extension blocks, mathematical alphanumerics) classify
 // correctly, not just the BMP.
+//
+// The generated table is Unicode data: Copyright © 1991-2023 Unicode, Inc.,
+// distributed under the Unicode License V3. See third_party/UNICODE-LICENSE.txt
+// for the full copyright and permission notice.
 
 ///|
 /// Whether `cp` falls in one of the sorted inclusive (lo, hi) ranges.
